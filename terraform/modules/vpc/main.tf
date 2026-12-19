@@ -11,6 +11,7 @@ resource "yandex_vpc_subnet" "k8s_subnet" {
   zone           = var.zone
   network_id     = yandex_vpc_network.k8s_network.id
   v4_cidr_blocks = ["10.10.0.0/16"]
+  route_table_id = yandex_vpc_route_table.nat_route.id
 }
 
 # NAT-шлюз: ноды кластера без публичных IP получают исходящий доступ
