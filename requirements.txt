@@ -1,0 +1,24 @@
+# --- Данные и обучение ---
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.4
+joblib>=1.3
+pyarrow>=14.0
+
+# --- ONNX ---
+onnx>=1.15
+onnxruntime>=1.17
+skl2onnx>=1.16
+
+# --- API ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+prometheus-client>=0.20
+
+# --- Дрифт-мониторинг ---
+evidently>=0.5
+
+# --- Тесты ---
+pytest>=8.0
+httpx>=0.27

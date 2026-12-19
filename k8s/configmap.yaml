@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: credit-scoring-config
+  namespace: credit-scoring
+data:
+  DECISION_THRESHOLD: "0.5"
+  AB_TRAFFIC_PERCENT: "10"
+  MODEL_A_PATH: "/app/models/model.onnx"
+  MODEL_B_PATH: "/app/models/model.int8.onnx"
+  LOG_LEVEL: "INFO"

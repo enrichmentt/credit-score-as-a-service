@@ -1,0 +1,11 @@
+# Зеркало провайдеров Yandex Cloud (реестр HashiCorp недоступен из РФ).
+# Использование: $env:TF_CLI_CONFIG_FILE = "$PWD\tofu.rc"
+provider_installation {
+  network_mirror {
+    url     = "https://terraform-mirror.yandexcloud.net/"
+    include = ["*/*"]
+  }
+  direct {
+    exclude = ["*/*"]
+  }
+}

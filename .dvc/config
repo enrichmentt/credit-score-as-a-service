@@ -1,0 +1,5 @@
+[core]
+    remote = prod
+['remote "prod"']
+    url = s3://mlops-credit-scoring-artifacts/dvc-cache
+    endpointurl = https://storage.yandexcloud.net

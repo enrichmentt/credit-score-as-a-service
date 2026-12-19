@@ -1,0 +1,31 @@
+# Локальный конфиг Prometheus для docker-compose (без Kubernetes).
+# В кластере используется prometheus.yml с kubernetes_sd_configs.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files:
+  - /etc/prometheus/rules/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # Backend API, запущенный в контейнере (сеть mlops) или на хосте
+  - job_name: credit-scoring-api
+    static_configs:
+      - targets: ["backend:8000", "host.docker.internal:8000"]
+    metrics_path: /metrics
+
+  # Метрики дрифта (Evidently пушит сюда)
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
+
+  # Сам Prometheus
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

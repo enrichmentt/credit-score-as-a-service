@@ -1,0 +1,10 @@
+{
+  "drift_share": 0.5,
+  "drift_threshold": 0.3,
+  "drift_detected": true,
+  "performance": {
+    "roc_auc_reference": 0.9900329630398176,
+    "roc_auc_current": 0.9845321479885059,
+    "roc_auc_drop": 0.005500815051311725
+  }
+}

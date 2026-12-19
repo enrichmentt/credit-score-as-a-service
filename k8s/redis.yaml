@@ -1,0 +1,40 @@
+# Redis для кеширования предсказаний (Этап 7, опционально).
+# Включается через REDIS_URL=redis://credit-scoring-redis:6379/0 в ConfigMap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: credit-scoring-redis
+  namespace: credit-scoring
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: credit-scoring-redis
+  template:
+    metadata:
+      labels:
+        app: credit-scoring-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { cpu: "200m", memory: "320Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-redis
+  namespace: credit-scoring
+spec:
+  selector:
+    app: credit-scoring-redis
+  ports:
+    - port: 6379
+      targetPort: 6379

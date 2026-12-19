@@ -1,0 +1,36 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+
+# DVC
+/data/raw/
+/data/processed/
+/models/*.pkl
+/models/*.onnx
+
+# Terraform
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan
+.terraform.lock.hcl
+
+# Отчёты генерируются пайплайном
+/reports/*.html
+
+# Секреты облака
+.yc-secrets
+key.json
+sa-key.json
+
+# Временные файлы анализа задания
+course.mhtml
+page*.html
+page*.txt
+
+# Личные инструкции с доступами
+docs/yc-deploy-commands.md

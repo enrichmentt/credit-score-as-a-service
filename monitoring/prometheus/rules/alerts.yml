@@ -1,0 +1,75 @@
+groups:
+  - name: credit-scoring-api
+    rules:
+      - alert: HighPredictionLatency
+        expr: histogram_quantile(0.95, rate(prediction_latency_seconds_bucket[5m])) > 0.25
+        for: 5m
+        labels:
+          severity: warning
+          team: mlops
+        annotations:
+          summary: "p95 latency /predict > 250ms"
+          description: "Инстанс {{ $labels.instance }}: p95 = {{ $value | humanizeDuration }}"
+          runbook: "docs/runbook.md#highpredictionlatency"
+
+      - alert: APIDown
+        expr: up{job="credit-scoring-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: mlops
+        annotations:
+          summary: "Credit Scoring API недоступен"
+          runbook: "docs/runbook.md#apidown"
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Доля 5xx > 5% за 5 минут"
+          runbook: "docs/runbook.md#higherrorrate"
+
+      - alert: RejectRateAnomaly
+        expr: |
+          sum(rate(predictions_total{decision="reject"}[1h]))
+            / sum(rate(predictions_total[1h])) > 0.7
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Доля отказов > 70% — возможен дрифт данных или баг"
+          runbook: "docs/runbook.md#rejectrateanomaly"
+
+  - name: model-quality
+    rules:
+      - alert: DataDriftDetected
+        expr: credit_scoring_drift_share > 0.3
+        for: 15m
+        labels:
+          severity: warning
+          team: mlops
+        annotations:
+          summary: "Доля дрифтующих признаков > 30% — рассмотреть переобучение"
+          runbook: "docs/runbook.md#datadriftdetected"
+
+  - name: infrastructure
+    rules:
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total{namespace="credit-scoring"}[15m]) > 0.1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Под {{ $labels.pod }} часто перезапускается"
+          runbook: "docs/runbook.md#podcrashlooping"
+
+      - alert: NodeHighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Память ноды {{ $labels.instance }} занята > 90%"
+          runbook: "docs/runbook.md#nodehighmemory"

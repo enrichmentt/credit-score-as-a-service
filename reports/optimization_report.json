@@ -1,0 +1,23 @@
+{
+  "model_size_kb": {
+    "fp32": 16.8,
+    "int8": 8.2,
+    "compression_ratio": 2.04
+  },
+  "cpu_benchmark": {
+    "fp32": {
+      "latency_ms": 0.339,
+      "throughput_rps": 94267.0
+    },
+    "int8": {
+      "latency_ms": 0.339,
+      "throughput_rps": 94310.0
+    },
+    "speedup_int8_vs_fp32": 1.0
+  },
+  "quality": {
+    "roc_auc_fp32": 0.9854502230792498,
+    "roc_auc_int8": 0.9854525862068966,
+    "max_abs_proba_diff": 0.04315078258514404
+  }
+}

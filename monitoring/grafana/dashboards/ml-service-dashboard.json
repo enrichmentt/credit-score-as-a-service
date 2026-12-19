@@ -1,0 +1,70 @@
+{
+  "title": "Credit Scoring — ML Service",
+  "uid": "credit-scoring-ml",
+  "tags": ["mlops", "credit-scoring"],
+  "timezone": "browser",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests per second",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(predictions_total[5m])) by (model_variant)", "legendFormat": "{{ model_variant }}" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Prediction latency p50/p95/p99",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, rate(prediction_latency_seconds_bucket[5m]))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, rate(prediction_latency_seconds_bucket[5m]))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, rate(prediction_latency_seconds_bucket[5m]))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Approve / reject rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(predictions_total[15m])) by (decision)", "legendFormat": "{{ decision }}" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Credit score distribution (A vs B)",
+      "type": "heatmap",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(increase(credit_score_bucket[15m])) by (le, model_variant)", "format": "heatmap", "legendFormat": "{{ le }} / {{ model_variant }}" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Pods CPU / Memory",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"credit-scoring\"}[5m])) by (pod)", "legendFormat": "cpu {{ pod }}" },
+        { "expr": "sum(container_memory_working_set_bytes{namespace=\"credit-scoring\"}) by (pod) / 1024 / 1024 / 1024", "legendFormat": "mem GiB {{ pod }}" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Data drift share (Evidently)",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        { "expr": "credit_scoring_drift_share", "legendFormat": "drifted features share" }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "thresholds": { "steps": [
+        { "color": "green", "value": 0 }, { "color": "yellow", "value": 0.15 }, { "color": "red", "value": 0.3 } ] } } }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

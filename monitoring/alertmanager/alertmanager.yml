@@ -1,0 +1,36 @@
+# ПРИМЕЧАНИЕ: vanilla Alertmanager НЕ подставляет ${VAR} из окружения.
+# В продакшне этот файл шаблонизируется: helm-secrets / CI envsubst / SOPS.
+# Для локального compose используется alertmanager-local.yml.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: telegram-mlops
+  group_by: [alertname, severity]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity = "critical"
+      receiver: telegram-mlops-critical
+      continue: true
+
+receivers:
+  - name: telegram-mlops
+    telegram_configs:
+      - bot_token: ${TELEGRAM_BOT_TOKEN}
+        chat_id: ${TELEGRAM_CHAT_ID}
+        message: |
+          [{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}
+          {{ range .Alerts }}{{ .Annotations.summary }}
+          {{ .Annotations.description }}{{ end }}
+
+  - name: telegram-mlops-critical
+    telegram_configs:
+      - bot_token: ${TELEGRAM_BOT_TOKEN}
+        chat_id: ${TELEGRAM_CHAT_ID}
+        message: "🔥 CRITICAL: {{ .CommonLabels.alertname }}"
+        disable_notifications: false
+    webhook_configs:
+      - url: https://api.pagerduty.example.com/incidents   # опционально: эскалация

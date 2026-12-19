@@ -1,0 +1,53 @@
+stages:
+  make_dataset:
+    cmd: python -m src.data.make_dataset
+    deps:
+      - src/data/make_dataset.py
+    outs:
+      - data/raw/credit_scoring.csv
+
+  train:
+    cmd: python -m src.models.train
+    deps:
+      - src/models/train.py
+      - data/raw/credit_scoring.csv
+    outs:
+      - models/model.pkl
+      - data/processed/reference.parquet
+      - data/processed/test.parquet
+    metrics:
+      - models/metrics.json:
+          cache: false
+
+  onnx_conversion:
+    cmd: python -m src.models.onnx_conversion
+    deps:
+      - src/models/onnx_conversion.py
+      - models/model.pkl
+      - data/processed/test.parquet
+    outs:
+      - models/model.onnx
+    metrics:
+      - reports/onnx_conversion_report.json:
+          cache: false
+
+  optimize:
+    cmd: python -m src.models.optimize
+    deps:
+      - src/models/optimize.py
+      - models/model.onnx
+    outs:
+      - models/model.int8.onnx
+    metrics:
+      - reports/optimization_report.json:
+          cache: false
+
+  benchmark:
+    cmd: python -m src.models.benchmark
+    deps:
+      - src/models/benchmark.py
+      - models/model.onnx
+      - models/model.int8.onnx
+    metrics:
+      - reports/benchmark_report.json:
+          cache: false

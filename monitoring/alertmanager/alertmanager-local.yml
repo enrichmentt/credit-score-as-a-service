@@ -1,0 +1,15 @@
+# Локальный конфиг Alertmanager (docker-compose): без Telegram,
+# алерты просто видны в UI на http://localhost:9093.
+# Продакшн-конфиг с Telegram — alertmanager.yml (подставляется через CI/helm-secrets).
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: local-null
+  group_by: [alertname, severity]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  - name: local-null

@@ -1,0 +1,20 @@
+{
+  "age": 35,
+  "income": 120000,
+  "credit_amount": 300000,
+  "duration_months": 24,
+  "existing_credits": 1,
+  "debt_to_income": 0.3,
+  "residence_years": 5,
+  "num_dependents": 1,
+  "monthly_payment": 15000,
+  "credit_history_length": 60,
+  "delinquencies_2y": 0,
+  "utilization_rate": 0.4,
+  "open_accounts": 3,
+  "loan_to_value": 0.7,
+  "months_since_inquiry": 6,
+  "employment_status": "employed",
+  "housing": "own",
+  "purpose": "car"
+}

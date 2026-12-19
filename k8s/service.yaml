@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-backend
+  namespace: credit-scoring
+  labels:
+    app: credit-scoring-backend
+spec:
+  selector:
+    app: credit-scoring-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-frontend
+  namespace: credit-scoring
+  labels:
+    app: credit-scoring-frontend
+spec:
+  selector:
+    app: credit-scoring-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

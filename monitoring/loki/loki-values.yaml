@@ -1,0 +1,36 @@
+# Helm values для loki-stack: централизованное логирование
+# helm install loki grafana/loki-stack -n monitoring -f monitoring/loki/loki-values.yaml
+loki:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 20Gi
+  config:
+    limits_config:
+      retention_period: 168h   # 7 дней
+
+promtail:
+  enabled: true
+  config:
+    snippets:
+      pipelineStages:
+        - cri: {}
+        - json:
+            expressions:
+              level: level
+              shadow: shadow
+        - labels:
+            level:
+            shadow:
+      extraScrapeConfigs: |
+        # Логи подов credit-scoring попадают в Loki автоматически (daemonset).
+        # Теневые предсказания (shadow=true) доступны по запросу:
+        #   {namespace="credit-scoring", shadow="true"}
+
+grafana:
+  enabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+    datasources:
+      enabled: true

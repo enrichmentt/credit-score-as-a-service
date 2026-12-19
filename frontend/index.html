@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кредитный скоринг</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f0f2f5; display: flex; justify-content: center; padding: 32px 16px; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+            padding: 28px; width: 100%; max-width: 720px; }
+    h1 { font-size: 22px; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #d0d3d9; border-radius: 6px; }
+    button { margin-top: 20px; width: 100%; padding: 12px; border: none; border-radius: 8px;
+             background: #2b5cff; color: #fff; font-size: 16px; cursor: pointer; }
+    button:hover { background: #1f48d1; }
+    #result { margin-top: 20px; padding: 16px; border-radius: 8px; display: none; font-size: 15px; }
+    .approve { background: #e6f7e9; color: #137333; }
+    .reject { background: #fdecea; color: #b3261e; }
+    .meta { margin-top: 6px; font-size: 12px; color: #777; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Заявка на кредит — скоринг</h1>
+    <form id="form">
+      <div class="grid" id="fields"></div>
+      <button type="submit">Оценить</button>
+    </form>
+    <div id="result"></div>
+  </div>
+<script>
+const labels = {
+  age: "Возраст",
+  income: "Доход в месяц, ₽",
+  credit_amount: "Сумма кредита, ₽",
+  duration_months: "Срок кредита, мес",
+  existing_credits: "Действующих кредитов",
+  debt_to_income: "Долговая нагрузка (0–1)",
+  residence_years: "Лет по месту жительства",
+  num_dependents: "Иждивенцев",
+  monthly_payment: "Ежемесячный платёж, ₽",
+  credit_history_length: "Кредитная история, мес",
+  delinquencies_2y: "Просрочек за 2 года",
+  utilization_rate: "Использование лимитов (0–1)",
+  open_accounts: "Открытых счетов",
+  loan_to_value: "Кредит/залог, LTV",
+  months_since_inquiry: "Мес. с последнего запроса в БКИ",
+  employment_status: "Занятость",
+  housing: "Жильё",
+  purpose: "Цель кредита"
+};
+const numeric = ["age","income","credit_amount","duration_months","existing_credits",
+  "debt_to_income","residence_years","num_dependents","monthly_payment",
+  "credit_history_length","delinquencies_2y","utilization_rate","open_accounts",
+  "loan_to_value","months_since_inquiry"];
+const categorical = {
+  employment_status: [["employed","По найму"],["self_employed","Самозанятый / ИП"],["unemployed","Безработный"],["retired","Пенсионер"]],
+  housing: [["own","Собственное"],["rent","Аренда"],["mortgage","Ипотека"]],
+  purpose: [["car","Автомобиль"],["consumer","Потребительский"],["mortgage","Ипотека"],["education","Образование"],["business","Бизнес"]]
+};
+const defaults = {age:35, income:120000, credit_amount:300000, duration_months:24,
+  existing_credits:1, debt_to_income:0.3, residence_years:5, num_dependents:1,
+  monthly_payment:15000, credit_history_length:60, delinquencies_2y:0,
+  utilization_rate:0.4, open_accounts:3, loan_to_value:0.7, months_since_inquiry:6};
+
+const holder = document.getElementById('fields');
+for (const f of numeric) {
+  holder.insertAdjacentHTML('beforeend',
+    `<div><label>${labels[f]}</label><input name="${f}" type="number" step="any" value="${defaults[f] ?? 0}"></div>`);
+}
+for (const [f, opts] of Object.entries(categorical)) {
+  holder.insertAdjacentHTML('beforeend',
+    `<div><label>${labels[f]}</label><select name="${f}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`);
+}
+
+document.getElementById('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const el = document.getElementById('result');
+  const fd = new FormData(e.target);
+  const payload = {};
+  for (const [k, v] of fd.entries()) payload[k] = numeric.includes(k) ? Number(v) : v;
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST', headers: {'Content-Type': 'application/json',
+        'X-Client-Id': localStorage.cid ||= crypto.randomUUID()},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    el.style.display = 'block';
+    el.className = data.decision;
+    el.innerHTML = `<b>${data.decision === 'approve' ? 'Одобрено' : 'Отклонено'}</b> —
+      вероятность дефолта: ${(data.default_probability * 100).toFixed(1)}%
+      <div class="meta">Вариант модели: ${data.model_variant} · порог: ${data.threshold}</div>`;
+  } catch (err) {
+    el.style.display = 'block';
+    el.className = 'reject';
+    el.innerHTML = `<b>Ошибка запроса к API</b><div class="meta">${err.message} — откройте страницу напрямую: http://localhost:8080</div>`;
+  }
+});
+</script>
+</body>
+</html>

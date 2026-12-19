@@ -1,0 +1,11 @@
+# Пример переменных — скопировать в terraform.tfvars и подставить свои значения.
+# Реальный terraform.tfvars в .gitignore и в git не попадает.
+cloud_id  = "<yc-cloud-id>"
+folder_id = "<yc-folder-id>"
+zone      = "ru-central1-a"
+
+environment       = "production"
+cluster_name      = "credit-scoring-k8s"
+cpu_node_count    = 2
+gpu_node_count    = 0
+model_bucket_name = "mlops-credit-scoring-artifacts-<suffix>"
