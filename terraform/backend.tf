@@ -13,7 +13,7 @@ terraform {
     endpoints = {
       s3 = "https://storage.yandexcloud.net"
     }
-    bucket = "mlops-credit-scoring-tfstate"
+    bucket = "mlops-credit-scoring-tfstate-1"
     key    = "prod/terraform.tfstate"
     region = "ru-central1"
 
