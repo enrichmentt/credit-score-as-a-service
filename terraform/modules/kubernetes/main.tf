@@ -101,7 +101,7 @@ resource "yandex_kubernetes_node_group" "cpu" {
 
     boot_disk {
       type = "network-hdd"
-      size = 20
+      size = 30
     }
 
     network_interface {
