@@ -126,12 +126,16 @@ def main() -> None:
         "",
         "## Рекомендуемая конфигурация для продакшена",
         "",
-        f"- Модель: **onnx_int8** (dynamic quantization) — минимальный размер и latency при потере ROC-AUC < 0.001.",
-        f"- Оптимальный режим на CPU: batch={best['batch_size']}, workers={best['workers']} "
-        f"({best['rps']:.0f} RPS, p95={best['latency_p95_ms']} ms).",
+        "- Модель: **onnx_int8** (dynamic quantization) — минимальный размер и latency при потере ROC-AUC < 0.001.",
+        (
+            f"- Оптимальный режим на CPU: batch={best['batch_size']}, workers={best['workers']} "
+            f"({best['rps']:.0f} RPS, p95={best['latency_p95_ms']} ms)."
+        ),
         "- Ресурсы пода: 2 vCPU / 2 GiB (requests), 4 vCPU / 4 GiB (limits); HPA по CPU 70%, 2–10 реплик.",
-        "- GPU-ноды для этой модели избыточны: MLP с 30 признаками насыщает CPU; GPU-группа (см. Terraform) "
-        "резервируется под переобучение и будущие тяжёлые модели.",
+        (
+            "- GPU-ноды для этой модели избыточны: MLP с 30 признаками насыщает CPU; GPU-группа (см. Terraform) "
+            "резервируется под переобучение и будущие тяжёлые модели."
+        ),
     ]
     (REPORTS_DIR / "benchmark_report.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"\nОтчёт -> {REPORTS_DIR / 'benchmark_report.md'}")
