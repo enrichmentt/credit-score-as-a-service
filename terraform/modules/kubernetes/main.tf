@@ -95,8 +95,8 @@ resource "yandex_kubernetes_node_group" "cpu" {
     platform_id = "standard-v3"
 
     resources {
-      memory = 8
-      cores  = 4
+      memory = 4
+      cores  = 2
     }
 
     boot_disk {
