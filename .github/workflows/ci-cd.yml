@@ -87,6 +87,16 @@ jobs:
           echo "$YC_SA_KEY" | docker login \
             --username json_key --password-stdin cr.yandex
 
+      - name: Pull DVC artifacts (backend)
+        if: matrix.component == 'backend'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DVC_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DVC_SECRET_KEY }}
+        run: |
+          pip install "dvc[s3]"
+          dvc pull models/model.pkl models/model.onnx models/model.int8.onnx --remote prod
+          ls -la models/
+
       - name: Build image (with DVC artifacts for backend)
         run: |
           TAG=${GITHUB_SHA::7}
