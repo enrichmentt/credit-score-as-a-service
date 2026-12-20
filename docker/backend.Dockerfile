@@ -21,7 +21,8 @@ COPY .dvc .dvc
 COPY dvc.yaml dvc.lock ./
 # Фолбэк: если remote недоступен, берём модели из контекста сборки
 COPY models ./models
-RUN if [ -n "$DVC_REMOTE_URL" ]; then \
+RUN git init -q . && \
+    if [ -n "$DVC_REMOTE_URL" ]; then \
       dvc pull models/model.pkl models/model.onnx models/model.int8.onnx --remote prod \
         || echo "WARN: dvc pull failed, использую модели из контекста"; \
     fi
