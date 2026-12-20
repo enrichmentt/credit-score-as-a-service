@@ -81,8 +81,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Auth to Yandex Container Registry
+        env:
+          YC_SA_KEY: ${{ secrets.YC_SA_JSON_KEY }}
         run: |
-          echo "${{ secrets.YC_SA_JSON_KEY }}" | docker login \
+          echo "$YC_SA_KEY" | docker login \
             --username json_key --password-stdin cr.yandex
 
       - name: Build image (with DVC artifacts for backend)
@@ -120,8 +122,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure kubectl
+        env:
+          KUBECONFIG_STAGING: ${{ secrets.YC_KUBECONFIG_STAGING }}
         run: |
-          echo "${{ secrets.YC_KUBECONFIG_STAGING }}" > kubeconfig
+          echo "$KUBECONFIG_STAGING" > kubeconfig
           echo "KUBECONFIG=$PWD/kubeconfig" >> $GITHUB_ENV
 
       - name: Deploy to staging
@@ -154,8 +158,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure kubectl
+        env:
+          KUBECONFIG_PROD: ${{ secrets.YC_KUBECONFIG_PROD }}
         run: |
-          echo "${{ secrets.YC_KUBECONFIG_PROD }}" > kubeconfig
+          echo "$KUBECONFIG_PROD" > kubeconfig
           echo "KUBECONFIG=$PWD/kubeconfig" >> $GITHUB_ENV
 
       - name: Deploy to production (rolling update)
