@@ -134,7 +134,8 @@ jobs:
           TAG=${GITHUB_SHA::7}
           kubectl apply -f k8s/
           kubectl -n $K8S_NAMESPACE set image \
-            deployment/credit-scoring-backend api=$REGISTRY/credit-scoring-backend:$TAG \
+            deployment/credit-scoring-backend api=$REGISTRY/credit-scoring-backend:$TAG
+          kubectl -n $K8S_NAMESPACE set image \
             deployment/credit-scoring-frontend web=$REGISTRY/credit-scoring-frontend:$TAG
           kubectl -n $K8S_NAMESPACE rollout status deployment/credit-scoring-backend --timeout=300s
 
@@ -169,7 +170,8 @@ jobs:
         run: |
           TAG=${GITHUB_SHA::7}
           kubectl -n $K8S_NAMESPACE set image \
-            deployment/credit-scoring-backend api=$REGISTRY/credit-scoring-backend:$TAG \
+            deployment/credit-scoring-backend api=$REGISTRY/credit-scoring-backend:$TAG
+          kubectl -n $K8S_NAMESPACE set image \
             deployment/credit-scoring-frontend web=$REGISTRY/credit-scoring-frontend:$TAG
           kubectl -n $K8S_NAMESPACE rollout status deployment/credit-scoring-backend --timeout=600s
 
