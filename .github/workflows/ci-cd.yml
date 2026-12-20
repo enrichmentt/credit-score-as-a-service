@@ -136,8 +136,9 @@ jobs:
       - name: Smoke test staging
         run: |
           STAGING_URL=${{ secrets.STAGING_URL }}
-          curl -fsS $STAGING_URL/health
+          curl -fsS -H "Host: scoring.example.com" $STAGING_URL/api/health
           curl -fsS -X POST $STAGING_URL/api/predict \
+            -H "Host: scoring.example.com" \
             -H "Content-Type: application/json" \
             -d @tests/fixtures/sample_application.json
 
@@ -169,7 +170,7 @@ jobs:
         id: smoke
         run: |
           PROD_URL=${{ secrets.PROD_URL }}
-          curl -fsS $PROD_URL/health
+          curl -fsS $PROD_URL/api/health
 
       - name: Automatic rollback on failure
         if: failure() && steps.smoke.outcome == 'failure'
@@ -190,7 +191,7 @@ jobs:
         run: |
           STAGING_URL=${{ secrets.STAGING_URL }}
           for i in $(seq 1 10); do
-            curl -fsS $STAGING_URL/health || exit 1
+            curl -fsS -H "Host: scoring.example.com" $STAGING_URL/api/health || exit 1
             sleep 30
           done
 
