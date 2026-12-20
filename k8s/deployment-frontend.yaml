@@ -24,7 +24,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: web
-          image: cr.yandex/<registry-id>/credit-scoring-frontend:latest
+          image: cr.yandex/crpu3qmqksq0cg7jd03j/credit-scoring-frontend:latest
           securityContext:
             runAsNonRoot: true
             runAsUser: 101   # nginx

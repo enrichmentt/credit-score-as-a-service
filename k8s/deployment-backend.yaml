@@ -29,7 +29,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: api
-          image: cr.yandex/<registry-id>/credit-scoring-backend:latest
+          image: cr.yandex/crpu3qmqksq0cg7jd03j/credit-scoring-backend:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -40,11 +40,11 @@ spec:
                 name: credit-scoring-secrets
           resources:
             requests:
-              cpu: "500m"
-              memory: "1Gi"
+              cpu: "250m"
+              memory: "512Mi"
             limits:
-              cpu: "2"
-              memory: "2Gi"
+              cpu: "1"
+              memory: "1Gi"
           readinessProbe:
             httpGet:
               path: /ready
