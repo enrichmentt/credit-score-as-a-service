@@ -1,5 +1,5 @@
 [core]
     remote = prod
 ['remote "prod"']
-    url = s3://mlops-credit-scoring-artifacts/dvc-cache
+    url = s3://mlops-credit-scoring-artifacts-e3em5qm/dvc-cache
     endpointurl = https://storage.yandexcloud.net

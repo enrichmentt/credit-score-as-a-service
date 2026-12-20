@@ -1,0 +1,106 @@
+schema: '2.0'
+stages:
+  make_dataset:
+    cmd: python -m src.data.make_dataset
+    deps:
+    - path: src/data/make_dataset.py
+      hash: md5
+      md5: 4034b58f67d1b18160e7c8a5c94c71b5
+      size: 3986
+    outs:
+    - path: data/raw/credit_scoring.csv
+      hash: md5
+      md5: 3194d758fc52f470c9c6494ab3ad4534
+      size: 1796435
+  train:
+    cmd: python -m src.models.train
+    deps:
+    - path: data/raw/credit_scoring.csv
+      hash: md5
+      md5: 3194d758fc52f470c9c6494ab3ad4534
+      size: 1796435
+    - path: src/models/train.py
+      hash: md5
+      md5: 49e10ce97637ad430e507c1c39fa31a8
+      size: 4038
+    outs:
+    - path: data/processed/reference.parquet
+      hash: md5
+      md5: 94542c17473f2f8b545fbd55a3bbd176
+      size: 168642
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 5132063901ed3ce86f831b2aca673056
+      size: 138950
+    - path: models/metrics.json
+      hash: md5
+      md5: 45e21856c8c59504bb83d0937772ff88
+      size: 232
+    - path: models/model.pkl
+      hash: md5
+      md5: 46f8698ad4c8653046d49515cd618e58
+      size: 106721
+  onnx_conversion:
+    cmd: python -m src.models.onnx_conversion
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 5132063901ed3ce86f831b2aca673056
+      size: 138950
+    - path: models/model.pkl
+      hash: md5
+      md5: 46f8698ad4c8653046d49515cd618e58
+      size: 106721
+    - path: src/models/onnx_conversion.py
+      hash: md5
+      md5: 30344315820c5adf4b64f076a534ad65
+      size: 5684
+    outs:
+    - path: models/model.onnx
+      hash: md5
+      md5: 314e5816a9353e1281bfb2434edbe82a
+      size: 17195
+    - path: reports/onnx_conversion_report.json
+      hash: md5
+      md5: 6badb97b4d75bbc0aea64463a1a7f263
+      size: 372
+  optimize:
+    cmd: python -m src.models.optimize
+    deps:
+    - path: models/model.onnx
+      hash: md5
+      md5: 314e5816a9353e1281bfb2434edbe82a
+      size: 17195
+    - path: src/models/optimize.py
+      hash: md5
+      md5: cbf37fe7462e855f53549c92dadbccfb
+      size: 3855
+    outs:
+    - path: models/model.int8.onnx
+      hash: md5
+      md5: f6d84f9c2d74b443dde5aab4ac0f4b0a
+      size: 8441
+    - path: reports/optimization_report.json
+      hash: md5
+      md5: 645fd6531134d8ed1f68449e632308e8
+      size: 479
+  benchmark:
+    cmd: python -m src.models.benchmark
+    deps:
+    - path: models/model.int8.onnx
+      hash: md5
+      md5: f6d84f9c2d74b443dde5aab4ac0f4b0a
+      size: 8441
+    - path: models/model.onnx
+      hash: md5
+      md5: 314e5816a9353e1281bfb2434edbe82a
+      size: 17195
+    - path: src/models/benchmark.py
+      hash: md5
+      md5: b265edd05799028eb6cb5aa0c00b6594
+      size: 5632
+    outs:
+    - path: reports/benchmark_report.json
+      hash: md5
+      md5: 0ebfd10f757f4bc341e0d1642e2b6895
+      size: 5829
