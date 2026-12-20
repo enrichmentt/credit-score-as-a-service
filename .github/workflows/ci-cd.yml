@@ -115,7 +115,9 @@ jobs:
 
   # ==================== 4. DEPLOY STAGING ====================
   deploy-staging:
-    runs-on: ubuntu-latest
+    # Self-hosted runner внутри VPC Яндекс Облака: публичный endpoint API
+    # кластера недоступен из интернета, деплой идёт на внутренний адрес мастера
+    runs-on: [self-hosted, vpc]
     needs: build
     if: github.ref == 'refs/heads/main'
     environment: staging
@@ -150,7 +152,7 @@ jobs:
 
   # ==================== 5. DEPLOY PRODUCTION ====================
   deploy-production:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, vpc]
     needs: deploy-staging
     if: startsWith(github.ref, 'refs/tags/v')
     environment:
